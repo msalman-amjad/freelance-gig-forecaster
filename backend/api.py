@@ -37,8 +37,15 @@ def predict(data: GigData):
     # Convert the input data to a pandas DataFrame (as expected by the pipeline)
     df = pd.DataFrame([data.model_dump()])
     
-    # Get the prediction
+    # Get the prediction and probability
     prediction = model.predict(df)
+    probabilities = model.predict_proba(df)
     
-    # Return the prediction result
-    return {"hired": int(prediction[0])}
+    # Assuming the positive class (hired) is at index 1
+    confidence = float(probabilities[0][1])
+    
+    # Return the prediction result and confidence score
+    return {
+        "hired": int(prediction[0]),
+        "confidence": confidence
+    }
