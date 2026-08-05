@@ -19,7 +19,7 @@ export default function ForecasterTool() {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'tech_stack' ? value : Number(value)
+      [name]: name === 'tech_stack' ? value : (value === '' ? '' : Number(value))
     }));
   };
 
