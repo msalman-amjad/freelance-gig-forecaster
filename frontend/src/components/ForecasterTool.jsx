@@ -30,8 +30,10 @@ export default function ForecasterTool() {
     setResult(null);
 
     try {
-      // Assuming backend is running locally on port 8000
-      const response = await fetch('http://127.0.0.1:8000/predict', {
+      // Use Vite's environment variable or fallback to the live Render backend URL
+      const API_URL = import.meta.env.VITE_API_URL || "https://gig-forecaster-backend.onrender.com";
+      
+      const response = await fetch(`${API_URL}/predict`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
