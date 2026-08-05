@@ -31,7 +31,7 @@ export default function ForecasterTool() {
 
     try {
       // Use Vite's environment variable or fallback to the live Render backend URL
-      const API_URL = import.meta.env.VITE_API_URL || "https://gig-forecaster-backend.onrender.com";
+      const API_URL = import.meta.env.VITE_API_URL || "https://freelance-gig-forecaster.onrender.com";
       
       const response = await fetch(`${API_URL}/predict`, {
         method: 'POST',
