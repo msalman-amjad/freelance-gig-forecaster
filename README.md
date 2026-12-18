@@ -1,101 +1,33 @@
-# 🚀 Freelance Gig Forecaster AI
+# Freelance Gig Forecaster
 
-An AI-powered web application that helps freelancers estimate their probability of securing a gig based on their hourly rate, delivery timeline, portfolio size, and technical stack. 
+A demo that estimates a hiring score from hourly rate, delivery time, portfolio size, and technology stack. A React frontend calls a FastAPI endpoint backed by a scikit-learn gradient boosting pipeline.
 
-Stop guessing and start winning gigs by using machine learning to find your perfect pricing sweet spot!
+The model was trained on **synthetic examples** created by [generate_data.py](backend/generate_data.py). The score illustrates how the pipeline works. It has no measured calibration against real freelance proposals.
 
-## 🌐 Live Demo
-- **Frontend (Vercel):** [https://freelance-gig-forecaster.vercel.app](https://freelance-gig-forecaster.vercel.app)
-- **Backend API (Render):** [https://freelance-gig-forecaster.onrender.com](https://freelance-gig-forecaster.onrender.com)
+[Live frontend](https://freelance-gig-forecaster.vercel.app) · [Hosted API](https://freelance-gig-forecaster.onrender.com)
 
-## ✨ Features
-- **Instant AI Predictions:** Get real-time feedback on your gig proposals before you hit send.
-- **Data-Driven Insights:** Uses a trained Scikit-Learn Gradient Boosting model to analyze historical conversion rates.
-- **Modern UI/UX:** Sleek, dark-mode glassmorphism interface built with the latest React 19 and Tailwind CSS v4.
-- **High-Performance API:** Lightning-fast inference via a Python FastAPI backend.
+## Run locally
 
-## 🛠️ Tech Stack
-**Frontend:**
-- React 19 (via Vite)
-- Tailwind CSS v4
-- Lucide React (Icons)
+Use Python 3 and Node.js 22.12 or newer. From the repository root, open a terminal for the API:
 
-**Backend / Machine Learning:**
-- Python 3
-- FastAPI & Uvicorn
-- Scikit-Learn (GradientBoostingClassifier)
-- Pandas & Joblib (Model persistence)
-
----
-
-## 💻 Local Development Setup
-
-To run this project locally, you will need to start both the frontend development server and the backend API server.
-
-### 1. Backend Setup (FastAPI + Machine Learning)
-Open a terminal and navigate to the `backend` folder:
-```bash
+```sh
 cd backend
+python -m pip install -r requirements.txt
+python -m uvicorn api:app --reload
 ```
 
-Create a virtual environment and install the required dependencies:
-```bash
-python -m venv venv
-# Activate on Windows:
-.\venv\Scripts\activate
-# Activate on Mac/Linux:
-source venv/bin/activate
+Use a Python virtual environment for the backend. Create `frontend/.env.local` with `VITE_API_URL=http://127.0.0.1:8000` to use the local API. In a second terminal, from the repository root:
 
-pip install -r requirements.txt
-```
-
-Start the FastAPI server:
-```bash
-uvicorn api:app --reload
-```
-The backend API will now be running on `http://127.0.0.1:8000`.
-
-### 2. Frontend Setup (React + Vite)
-Open a **new** terminal and navigate to the `frontend` folder:
-```bash
+```sh
 cd frontend
-```
-
-Install the Node modules:
-```bash
-npm install
-```
-
-Start the Vite development server:
-```bash
+npm ci
 npm run dev
 ```
-The frontend will now be running on `http://localhost:5173`. 
 
-*(Note: The frontend will automatically route requests to the live Render backend by default. To point it to your local backend for testing, create a `.env.local` file in the `frontend` directory with `VITE_API_URL="http://127.0.0.1:8000"`).*
+Open the URL printed by Vite. Without that variable the frontend uses the hosted API.
 
----
+## Model and API
 
-## 📡 API Documentation
-The backend exposes a single POST endpoint for making predictions.
+The API loads the included `gig_forecaster_model.pkl`. To regenerate it, run `python train_model.py` from [backend](backend). The training script encodes the technology stack, scales numeric inputs, and fits the classifier on the bundled `gig_dataset.csv`. Run `python generate_data.py` first to regenerate the synthetic dataset.
 
-**Endpoint:** `POST /predict`
-
-**Request Payload:**
-```json
-{
-  "hourly_rate": 50,
-  "delivery_days": 7,
-  "portfolio_items": 10,
-  "tech_stack": "React"
-}
-```
-
-**Response:**
-```json
-{
-  "hired": 1,
-  "confidence": 0.8299
-}
-```
-*(You can also visit `http://127.0.0.1:8000/docs` when running locally to use the interactive Swagger UI).*
+`POST /predict` accepts `hourly_rate`, `delivery_days`, `portfolio_items`, and `tech_stack`. It returns the class and a confidence value. Try requests in the local [OpenAPI UI](http://127.0.0.1:8000/docs).
